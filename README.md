@@ -3,7 +3,9 @@
 Tienda de perfumes en línea para Paraguay. Página estática (sin compilar), con Firebase para los datos y el ingreso del administrador.
 
 ## Estado
-Con `firebase: null` en `js/config.js`, la página muestra que la colección está en preparación y el botón de WhatsApp. No muestra productos ni precios, no acepta pedidos y no abre el panel. Con Firebase conectado y sin perfumes a la venta se ve el mismo aviso, y el panel ya se puede usar.
+Con `firebase: null` en `js/config.js`, los perfumes salen de `tienda/catalogo.json` y sus fotos de `tienda/fotos/`. El carrito manda la lista como consulta por WhatsApp; no se guardan pedidos ni se abre el panel.
+
+Al conectar Firebase, esos mismos perfumes aparecen solos y el primer cambio que se guarde desde el panel los copia a la base. Desde ahí manda la base; no borrar `tienda/fotos/`, porque los perfumes de arranque siguen usando esas fotos. Sin perfumes a la venta se ve el aviso de colección en preparación.
 
 ## Puesta en línea
 En GitHub: Settings, Pages, "Deploy from a branch", rama `main`, carpeta `/ (root)`.
@@ -29,7 +31,9 @@ El correo del administrador está en `js/config.js` y en `firestore.rules`. El q
 Los datos inventados de `pruebas/ejemplo.js` se cargan solamente en `localhost` y con `demo: true`; la página publicada nunca los usa. Hace falta Playwright instalado. En `pruebas/`: `npm install --legacy-peer-deps`. Después, desde la raíz:
 - `python3 -m http.server 8123`
 - `pruebas/node_modules/.bin/firebase emulators:start --project demo-parfums --only auth,firestore` (necesita Java)
-- `node pruebas/vacia.mjs`: la página tal como se publica
+- `node pruebas/catalogo.mjs`: la página tal como se publica (también acepta la dirección publicada)
+- `node pruebas/vacia.mjs`: la página sin perfumes a la venta
+- `node pruebas/arranque.mjs`: Firebase recién conectado y vacío (usa el emulador)
 - `node pruebas/reglas.mjs`, `node pruebas/compra.mjs demo`, `node pruebas/compra.mjs fb`, y las demás de la carpeta
 
 `npm run firebase` y `npm run three` vuelven a generar las librerías de `lib/`.

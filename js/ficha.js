@@ -31,7 +31,7 @@ function activarPiel(d) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // la primera vez se mueve sola, para que se entienda
   const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); const t0 = performance.now(), paso = t => { if (auto === -1 || !s.isConnected) return; const u = Math.min(1, (t - t0 - 500) / 4200); if (u > 0) { r.value = 100 * (u * u * (3 - 2 * u)); pintar(); } if (u < 1) auto = requestAnimationFrame(paso); }; auto = requestAnimationFrame(paso); }, { threshold: .6 }); io.observe(s);
 }
-export function htmlFicha(p, t, foto) {
+export function htmlFicha(p, t, foto, porWa) {
   const ns = notasDe(p), vistas = new Map();
   // una lámina por ingrediente; si dos notas comparten foto, van juntas
   for (const [parte, , l] of ns) for (const n of l) { const k = fotoNota(n) || dibujo(n).replace(/n\d+/g, ''), v = vistas.get(k); if (!v) vistas.set(k, { n, parte, nombres: [n] }); else if (!v.nombres.some(x => x.toLowerCase() === n.toLowerCase())) v.nombres.push(n); }
@@ -52,7 +52,7 @@ export function htmlFicha(p, t, foto) {
   <div class="pliegues">${p.descripcion ? pliegue('Descripción', `<p style="white-space:pre-line">${esc(p.descripcion)}</p>`, true) : ''}
   ${ns.length ? pliegue('Notas', `<p>Ingredientes que evoca el aroma.</p>${ns.map(([n, q, l]) => `<h3>${n} <small>${q}</small></h3><ul class="notas-f">${l.map(x => `<li><span>${ver(x)}</span>${esc(x)}</li>`).join('')}</ul>`).join('')}<p class="nota"><a href="img/notas/creditos.html" target="_blank" rel="noopener">Autores de las fotos de ingredientes</a></p>${cred.map(x => `<p class="nota">${x}</p>`).join('')}`, !p.descripcion) : ''}
   ${p.dura || p.siente || p.momento ? pliegue('Cuándo usarlo', `<dl>${[['Para sentirse', p.siente], ['Mejor momento', p.momento], ['Cuánto dura', p.dura]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`) : ''}
-  ${pliegue('Envío y pago', `<p>Enviamos dentro de Paraguay. Pagás por transferencia y subís tu comprobante al hacer el pedido.</p>`)}</div></div></div>${vParecidos(p)}`;
+  ${pliegue('Envío y pago', `<p>Enviamos dentro de Paraguay. ${porWa ? 'Consultanos por WhatsApp y te confirmamos si está disponible y cómo pagarlo.' : 'Pagás por transferencia y subís tu comprobante al hacer el pedido.'}</p>`)}</div></div></div>${vParecidos(p)}`;
 }
 
 // Da vida a la ficha. caras: la foto recortada; alCambiar(id): otro tamaño.

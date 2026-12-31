@@ -2,6 +2,7 @@
 import { CONFIG } from './config.js';
 import { TIENDA_VACIA, nuevoId } from './util.js';
 import { documento, conAtajo } from './rapido.js';
+import { tiendaBase, fotoBase } from './base.js';
 
 // Copia pública del pedido: sin nombre, teléfono, dirección ni montos.
 const publica = (p, id) => ({ pedido: id, estado: p.estado || 'nuevo', items: p.items.map(i => `${i.cant} x ${i.nombre}`.slice(0, 160)), pasos: [] });
@@ -13,11 +14,11 @@ const completar = t => {
   return { ...v, ...t, perso: { ...v.perso, ...t?.perso }, ajustes };
 };
 
-// Sin Firebase no hay catálogo, ni pedidos, ni panel: la página avisa que la colección está en preparación.
+// Sin Firebase se ven los perfumes de tienda/, pero no hay pedidos guardados ni panel: se consulta por WhatsApp.
 function motorApagado() {
-  const t = completar(null), nada = async () => { throw new Error('La tienda todavía no está conectada.'); };
+  const nada = async () => { throw new Error('La tienda todavía no está conectada.'); };
   return {
-    demo: false, apagado: true, async iniciar(fT, fA) { fT(t); fA(false); }, async foto() { return null; }, async silueta() { return null; }, seguir(cod, f) { f(null); return () => {}; },
+    demo: false, apagado: true, async iniciar(fT, fA) { fT(completar(await tiendaBase())); fA(false); }, async foto(id) { return (await fotoBase(id))?.data ?? null; }, async silueta(id) { return (await fotoBase(id))?.silueta ?? null; }, seguir(cod, f) { f(null); return () => {}; },
     entrar: nada, cambiar: nada, crearPedido: nada,
   };
 }
@@ -73,7 +74,7 @@ async function motorFirebase() {
   const ref = F.doc(db, 'publico', 'tienda');
   const enCamino = new Map(); // la foto y su silueta vienen juntas: se bajan una sola vez aunque las pidan dos
   const leerFoto = id => { // una foto nunca cambia de contenido: si ya está guardada en el equipo no se vuelve a bajar
-    if (!enCamino.has(id)) { const r = F.doc(db, 'fotos', id), q = F.getDocFromCache(r).catch(() => null).then(async s => (s?.exists() ? s : await F.getDoc(r)).data()); enCamino.set(id, q); const fin = () => setTimeout(() => enCamino.delete(id), 4000); q.then(fin, () => enCamino.delete(id)); }
+    if (!enCamino.has(id)) { const r = F.doc(db, 'fotos', id), q = F.getDocFromCache(r).catch(() => null).then(async s => (s?.exists() ? s : await F.getDoc(r)).data() || await fotoBase(id)); enCamino.set(id, q); const fin = () => setTimeout(() => enCamino.delete(id), 4000); q.then(fin, () => enCamino.delete(id)); }
     return enCamino.get(id);
   };
   const esAdmin = u => !!u && u.emailVerified && CONFIG.admins.includes(u.email?.toLowerCase());
@@ -83,7 +84,7 @@ async function motorFirebase() {
     // devuelve false si quedó guardada solo en este equipo
     async guardarClave(k) { try { await F.setDoc(F.doc(db, 'privado', 'ia'), { clave: k }); localStorage.removeItem('parfums.ia'); return true; } catch (e) { if (e.code !== 'permission-denied') throw e; localStorage.setItem('parfums.ia', k); return false; } },
     async iniciar(fT, fA, fE) {
-      F.onSnapshot(ref, s => { if (s.exists() || !s.metadata.fromCache) fT(completar(s.data()), s.metadata.fromCache); }, fE);
+      F.onSnapshot(ref, async s => { if (!s.exists() && s.metadata.fromCache) return; try { fT(completar(s.exists() ? s.data() : await tiendaBase()), s.metadata.fromCache); } catch (e) { fE(e); } }, fE);
       F.onAuthStateChanged(auth, u => fA(esAdmin(u)));
     },
     async entrar() {
@@ -95,7 +96,7 @@ async function motorFirebase() {
     },
     salir: () => F.signOut(auth),
     // Transacción: dos pestañas abiertas del panel no se pisan los cambios.
-    cambiar: fn => F.runTransaction(db, async tx => { const t = completar((await tx.get(ref)).data()); fn(t); tx.set(ref, JSON.parse(JSON.stringify(t))); }),
+    cambiar: fn => F.runTransaction(db, async tx => { const t = completar((await tx.get(ref)).data() || await tiendaBase()); fn(t); tx.set(ref, JSON.parse(JSON.stringify(t))); }),
     async subirFoto(data, silueta) { const id = nuevoId(); await F.setDoc(F.doc(db, 'fotos', id), { data, silueta: silueta || null }); return id; },
     async foto(id) { return (await leerFoto(id))?.data ?? null; },
     async silueta(id) { return (await leerFoto(id))?.silueta ?? null; },
@@ -124,4 +125,4 @@ async function motorFirebase() {
     async comprobante(id) { return (await F.getDoc(F.doc(db, 'comprobantes', id))).data()?.data ?? null; },
   };
 }
-export const crearMotor = () => CONFIG.firebase ? conAtajo({ llave: 'parfums.vista', completo: motorFirebase, leer: async () => { const t = await documento('publico/tienda'); if (!t) throw new Error('sin tienda'); return completar(t); }, acciones: ['clave', 'guardarClave', 'entrar', 'salir', 'cambiar', 'subirFoto', 'borrarFoto', 'crearPedido', 'verPedidos', 'estadoPedido', 'borrarPedido', 'anotar', 'seguir', 'verSeguimientos', 'comprobante'] }) : CONFIG.demo && location.hostname === 'localhost' ? motorDemo() : motorApagado();
+export const crearMotor = () => CONFIG.firebase ? conAtajo({ llave: 'parfums.vista', completo: motorFirebase, leer: async () => { const t = await documento('publico/tienda') || await tiendaBase(); if (!t) throw new Error('sin tienda'); return completar(t); }, acciones: ['clave', 'guardarClave', 'entrar', 'salir', 'cambiar', 'subirFoto', 'borrarFoto', 'crearPedido', 'verPedidos', 'estadoPedido', 'borrarPedido', 'anotar', 'seguir', 'verSeguimientos', 'comprobante'] }) : CONFIG.demo && location.hostname === 'localhost' ? motorDemo() : motorApagado();

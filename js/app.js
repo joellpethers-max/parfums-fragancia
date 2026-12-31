@@ -154,9 +154,9 @@ function vGuia() {
 }
 const enPantalla = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('lejos-p', !e.isIntersecting)), { rootMargin: '80px' }); // lo que no se ve no se anima
 function pintarMas() {
-  const c = $('#mas'), ps = aca(); if (vacia()) { c.hidden = false; c.innerHTML = vPedido('Así va a ser tu compra'); animarResto(c, [], caras); $$('section', c).forEach(s => enPantalla.observe(s)); return; } c.hidden = !!actual() || !ps.length; if (c.hidden) { c.innerHTML = ''; return; }
+  const c = $('#mas'), ps = aca(); if (vacia()) { c.hidden = false; c.innerHTML = vPedido('Así va a ser tu compra', E.motor.apagado); animarResto(c, [], caras); $$('section', c).forEach(s => enPantalla.observe(s)); return; } c.hidden = !!actual() || !ps.length; if (c.hidden) { c.innerHTML = ''; return; }
   const pk = NIVELES.toReversed().flatMap(n => E.t.packs.filter(p => p.nivel === n.id && packListo(E.t, p) && packDeAca(p) && p.productos.length > 1 && p.productos.every(i => buscar(E.t, i).foto)))[0], enPack = pk ? pk.productos.slice(0, 5).map(i => buscar(E.t, i)) : [], conAnimo = ps.filter(p => p.siente).length > 2, aro = T.aromas(Modo.enLado(E.t)), arma = SECCIONES.find(s => { const q = E.t.perso[s.id]; return q?.activo && ps.filter(p => p.seccion === s.id && comprable(p) && p.foto && p.volumen).length >= Math.max(3, q.min); });
-  c.innerHTML = `${M.vColeccion(tarjeta)}${T.vRueda(aro)}<section class="guia${conAnimo ? ' g2' : ''}" id="guia" aria-live="polite">${conAnimo ? vAnimo() : vGuia()}</section>${M.vIdeal()}${M.vDuelo()}${pk ? vArmado(pk, enPack, suma(enPack)) : arma ? T.vInvita(Modo.enLado(E.t), arma) : ''}${vPedido()}${vPreguntas(telefono(E.t.ajustes.whatsapp) && enlaceWa(E.t.ajustes.whatsapp, 'Hola, tengo una consulta.'))}`;
+  c.innerHTML = `${M.vColeccion(tarjeta)}${T.vRueda(aro)}<section class="guia${conAnimo ? ' g2' : ''}" id="guia" aria-live="polite">${conAnimo ? vAnimo() : vGuia()}</section>${M.vIdeal()}${M.vDuelo()}${pk ? vArmado(pk, enPack, suma(enPack)) : arma ? T.vInvita(Modo.enLado(E.t), arma) : ''}${vPedido(undefined, E.motor.apagado)}${vPreguntas(telefono(E.t.ajustes.whatsapp) && enlaceWa(E.t.ajustes.whatsapp, 'Hola, tengo una consulta.'), E.motor.apagado)}`;
   M.animarColeccion(c); T.animarRueda(c, aro); M.animarDuelo(c); T.llenar(c); $$('section', c).forEach(s => enPantalla.observe(s));
   activarFotos(c); animarTarjetas(c); animarResto(c, enPack, caras);
 }
@@ -195,7 +195,7 @@ function agregar(l, desde) {
 }
 async function verProducto(id, en) {
   const p = buscar(E.t, id); if (!p) return;
-  const F = await import('./ficha.js'), d = ventana(F.htmlFicha(p, E.t, cajaFoto(p, 'div')), 'ancha ficha-d ' + zona(p)), hecho = caras(p, false, true), hd = p.hd && p.hd !== p.foto ? caras(p, true) : null; hd?.catch(() => {}); // primero la que ya está lista en la tarjeta; la de alta definición entra encima apenas llega
+  const F = await import('./ficha.js'), d = ventana(F.htmlFicha(p, E.t, cajaFoto(p, 'div'), E.motor.apagado), 'ancha ficha-d ' + zona(p)), hecho = caras(p, false, true), hd = p.hd && p.hd !== p.foto ? caras(p, true) : null; hd?.catch(() => {}); // primero la que ya está lista en la tarjeta; la de alta definición entra encima apenas llega
   hecho.then(c => girar(d, $('.giro', d), p, c, hd)).catch(e => { console.warn('Sin animación:', e.message); activarFotos(d); });
   F.activarFicha(d, { caras: hecho, mejor: hd, alCambiar: otro => verProducto(otro, d) }); apilar(d, en); en?.close();
   d.addEventListener('click', e => { if (e.target.closest('.cerrar')) { e.stopImmediatePropagation(); cerrarTodo(); } }, true); // la cruz vuelve a donde estaba eligiendo; el gesto de atrás del celular, de a una
@@ -230,6 +230,8 @@ function armarPack(sec) {
 
 // ---------- carrito ----------
 export function lineas() { return E.carrito.map(l => ({ l, r: resolver(E.t, l) })); }
+// Sin base de datos no se puede guardar un pedido ni su comprobante: se manda la lista como consulta.
+const consultarCarrito = () => { const ls = lineas().filter(x => x.r); window.open(enlaceWa(E.t.ajustes.whatsapp, ['Hola, quiero consultar por estos perfumes:', '', ...ls.map(({ l, r }) => `${l.cant} x ${r.nombre}: ${gs(r.precio * l.cant)}${l.tipo !== 'producto' ? ` (${r.detalle})` : ''}`), '', `Total: ${gs(ls.reduce((a, x) => a + x.r.precio * x.l.cant, 0))}`].join('\n')), '_blank', 'noopener'); };
 function verCarrito() {
   if (!E.t) return;
   const d = ventana('<h2>Tu carrito</h2><div id="car"></div>', 'lado'), foto = l => { const ids = l.tipo === 'producto' ? [l.id] : l.ids || E.t.packs.find(p => p.id === l.id)?.productos || []; return `<div class="car-f n${Math.min(3, ids.length)}">${ids.slice(0, 3).map(i => buscar(E.t, i)).filter(p => p?.foto).map(p => T.mini(p)).join('')}</div>`; };
@@ -238,7 +240,7 @@ function verCarrito() {
     $('#car', d).innerHTML = !ls.length ? '<div class="car-v"><p>Todavía no agregaste perfumes.</p><button class="btn" type="button" data-seguir>Ver los perfumes</button></div>' : ls.map(({ l, r }, i) => r
       ? `<div class="linea-c con-f">${foto(l)}<div><h3 style="margin:0">${esc(r.nombre)}</h3><small>${esc(r.detalle)}</small></div><span class="precio">${gs(r.precio * l.cant)}</span><div class="cant"><button type="button" data-i="${i}" data-m="-1" aria-label="Quitar uno">&minus;</button><b>${l.cant}</b><button type="button" data-i="${i}" data-m="1" aria-label="Agregar uno">+</button></div><button class="enlace" type="button" data-i="${i}" data-m="0">Quitar</button></div>`
       : `<div class="linea-c"><p>Este artículo ya no está disponible.</p><button class="enlace" type="button" data-i="${i}" data-m="0">Quitar</button></div>`).join('')
-      + `<div class="car-p"><p class="total fin"><span>Total</span><span>${gs(total)}</span></p><button class="btn ancho" type="button" id="ir-pago" ${ok.length && ok.length === ls.length ? '' : 'disabled'}>Continuar con el pago</button>${ok.length < ls.length ? '<p class="nota">Quitá los artículos no disponibles para continuar.</p>' : ''}</div>`;
+      + `<div class="car-p"><p class="total fin"><span>Total</span><span>${gs(total)}</span></p><button class="btn ancho" type="button" id="ir-pago" ${ok.length && ok.length === ls.length ? '' : 'disabled'}>${E.motor.apagado ? 'Consultar por WhatsApp' : 'Continuar con el pago'}</button>${E.motor.apagado ? '<p class="nota">Te confirmamos si está disponible y cómo pagarlo. No transfieras antes de hablar con nosotros.</p>' : ''}${ok.length < ls.length ? '<p class="nota">Quitá los artículos no disponibles para continuar.</p>' : ''}</div>`;
     T.llenar(d);
   };
   d.addEventListener('click', e => {
@@ -247,7 +249,7 @@ function verCarrito() {
       const l = E.carrito[b.dataset.i], m = +b.dataset.m;
       if (!m || l.cant + m < 1) E.carrito.splice(b.dataset.i, 1); else l.cant = Math.min(99, l.cant + m);
       guardarCarrito(); pintar();
-    } else if (b.id === 'ir-pago') { d.close(); abrirPago(); } else if ('seguir' in b.dataset) { d.close(); location.hash = '#disenador'; }
+    } else if (b.id === 'ir-pago') { if (E.motor.apagado) return consultarCarrito(); d.close(); abrirPago(); } else if ('seguir' in b.dataset) { d.close(); location.hash = '#disenador'; }
   });
   pintar();
 }
@@ -292,7 +294,9 @@ function abrirEnlace() {
 }
 // tocar un enlace de seguimiento que ya está en la dirección no dispara hashchange
 addEventListener('click', e => { const a = e.target.closest?.('a[href^="#seguimiento"]'); if (a && a.hash === location.hash && $('#seguir').hidden) { mostrarPanel(false); pintarVitrina(); scrollTo({ top: 0, behavior: 'instant' }); } });
-addEventListener('hashchange', () => { if (/^#pedido-/.test(location.hash)) return abrirEnlace(); const despues = cambio(), cambia = () => { mostrarPanel(false); pintarVitrina(); despues(); }; if (document.startViewTransition && !sin3d0 && E.t) document.startViewTransition(cambia); else cambia(); });
+// si el navegador corta la animación, el cambio igual se hace
+const suave = f => { const v = document.startViewTransition(f); v.ready.catch(() => {}); v.finished.catch(() => {}); return v; };
+addEventListener('hashchange', () => { if (/^#pedido-/.test(location.hash)) return abrirEnlace(); const despues = cambio(), cambia = () => { mostrarPanel(false); pintarVitrina(); despues(); }; if (document.startViewTransition && !sin3d0 && E.t) suave(cambia); else cambia(); });
 addEventListener('storage', e => { if (e.key === 'parfums.carrito') { E.carrito = leerCarrito(); guardarCarrito(); } });
 
 M.avanzar(.25); T.usar(caras, () => E.t); M.usar({ tienda: () => Modo.enLado(E.t), todas: () => E.t.productos.filter(visible), ver: verProducto, agregar: id => agregar({ tipo: 'producto', id }), fav, wa: t => telefono(E.t.ajustes.whatsapp) && enlaceWa(E.t.ajustes.whatsapp, t || 'Hola') });
@@ -337,7 +341,7 @@ const deEnlace = () => { const p = buscar(E.t, new URLSearchParams(location.sear
 addEventListener('click', e => {
   const m = e.target.closest?.('[data-ir-modo]')?.dataset.irModo; if (!m || m === document.documentElement.dataset.modo) return;
   const cambia = () => { Modo.poner(m); M.deNuevo(); guia = { quien: '', tipo: '', monto: '' }; if (!E.t) return; E.t.productos = Modo.primero(E.t.productos); pintarVitrina(); if (!$('#vitrina').hidden) scrollTo({ top: 0, behavior: 'instant' }); };
-  if (document.startViewTransition && !sin3d0 && E.t) document.startViewTransition(cambia); else cambia();
+  if (document.startViewTransition && !sin3d0 && E.t) suave(cambia); else cambia();
 });
 let dibujada = ''; const firmar = t => JSON.stringify(t, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v); // el orden en que llegan los datos no cuenta
 const falla = () => { M.abrir(); if (!E.t) $('#secciones').innerHTML = '<p class="cargando">No pudimos cargar los perfumes. Revisá tu conexión y volvé a abrir la página.</p>'; };

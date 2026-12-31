@@ -139,9 +139,9 @@ footer h2{letter-spacing:-.02em}
 /* ---------- colección en preparación: sin perfumes no hay nada que buscar, guardar ni comprar ---------- */
 #avisame{margin-top:18px;justify-self:start}@media(max-width:860px){#avisame{justify-self:stretch}}
 .sin-catalogo .dicho-b,.sin-catalogo #menu a:not(.mi-pedido),.sin-catalogo header [data-lupa],.sin-catalogo header [data-favoritos],.sin-catalogo #btn-carrito,.sin-catalogo #dock :is([data-lupa],[data-ideal],[data-favoritos]),.sin-catalogo #rotulos,.sin-catalogo .pie-a a[href^="#"]:not(.mi-pedido),.sin-catalogo #secciones{display:none}
-.apagada #btn-menu{visibility:hidden}
+.apagada.sin-catalogo #btn-menu{visibility:hidden}
 header .logo{min-height:44px;display:flex;align-items:center;padding-block:0}
-.apagada header .logo.logo{justify-self:center;margin-left:0}
+.apagada.sin-catalogo header .logo.logo{justify-self:center;margin-left:0}
 @media(max-width:860px){.sin-catalogo .pie-a{grid-template-columns:1fr}.sin-catalogo .pie-a>div:not(#pie-links){display:none}}
 footer #pie-nombre{font-size:min(9.2vw,calc(10vw - 5px))}
 #entrada p{font-size:clamp(68px,21vw,230px)}
@@ -149,3 +149,5 @@ footer #pie-nombre{font-size:min(9.2vw,calc(10vw - 5px))}
 .linea-c .cant button{flex:0 0 44px;width:44px;height:44px;padding:0}.linea-c .enlace{min-height:44px;min-width:44px}
 @media(max-width:480px){.linea-c.con-f{grid-template-columns:72px minmax(0,1fr)}.linea-c.con-f>*{grid-column:2}.linea-c.con-f>.car-f{grid-column:1;grid-row:1/span 4}.linea-c.con-f>.precio{grid-row:3;justify-self:start}.linea-c.con-f>.enlace{grid-row:4;justify-self:start}}
 #mapa .leaflet-control-zoom a{width:44px;height:44px;line-height:44px}
+.marca-t a{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
+@media(max-width:480px){body:not(.sin-catalogo) header .logo{font-size:min(4.7vw,19px)}}

@@ -3,7 +3,7 @@ import { E, cajaFoto, activarFotos } from './app.js';
 import { $, $$, esc, gs, entero, buscar, ventana, aviso, confirmar } from './util.js';
 import { NOMBRES, porNombre, describir } from './catalogo.js';
 const sinNotas = p => p.auto || !(p.salida || p.corazon || p.fondo), generico = p => /^(img|dsc|photo|image|perfume)[ _-]?\d*/i.test(p.nombre);
-export const esSet = p => /\b(set|kit|cofre|estuche|pack)\b/i.test(p.nombre);
+export const esSet = p => /\b(set|kit|cofre|estuche|pack)\b/i.test(p.nombre) || p.id === 'MEGX3QDXNEYDRKY3';
 const sugerido = p => porNombre(p.nombre, true) ? p.nombre : generico(p) ? '' : p.nombre;
 // Le falta algo que se nota en la tienda: precio, un nombre de verdad o las notas.
 export const incompletos = () => E.t.productos.filter(p => !p.precio || generico(p) || !p.auto && sinNotas(p) && !esSet(p));
