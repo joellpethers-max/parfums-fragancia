@@ -87,7 +87,7 @@ function pintarVitrina() {
   const a = E.t.ajustes;
   $('#logo').textContent = $('#pie-nombre').textContent = a.nombre; document.title = a.nombre + ' | ' + (actual()?.nombre || 'Perfumes en ' + P.nombre); pintarMenu(a);
   $('#pie-links').innerHTML = (telefono(a.whatsapp) ? `<a href="${esc(enlaceWa(a.whatsapp, 'Hola, tengo una consulta.'))}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>` : '')
-    + (igValido(a.instagram) ? `<a href="https://www.instagram.com/${esc(a.instagram)}" target="_blank" rel="noopener">Instagram @${esc(a.instagram)}</a>` : '');
+    + (igValido(a.instagram) ? `<a href="https://www.instagram.com/${esc(a.instagram)}" target="_blank" rel="noopener">Instagram @${esc(a.instagram).replaceAll('_', '_<wbr>')}</a>` : '');
   $('#ig-portada').hidden = !igValido(a.instagram);
   $('#ig-portada').href = 'https://www.instagram.com/' + a.instagram; $('#ig-portada').textContent = 'Seguinos en Instagram @' + a.instagram;
   const sec = actual(), sin = vacia(); document.body.classList.toggle('sin-catalogo', sin); $('#pista').textContent = sin ? 'Arrastrá un frasco para girarlo' : 'Bajá para recorrer, arrastrá para girar'; document.body.classList.toggle('apagada', !!E.motor.apagado); $('#avisame').hidden = !sin || !telefono(a.whatsapp); $('#avisame').href = enlaceWa(a.whatsapp, 'Hola, quiero que me avisen cuando esté lista la colección.');

@@ -32,7 +32,7 @@ export const opciones = (lista, sel) => lista.map(o => {
 export const TIENDA_VACIA = () => ({
   productos: [], packs: [],
   perso: Object.fromEntries(SECCIONES.map(s => [s.id, { activo: true, min: 3, max: 10, descuento: 10 }])),
-  ajustes: { nombre: 'Parfums Fragancia', whatsapp: '595976461032', instagram: '', envio: null, cuentas: [], transportadoras: [] },
+  ajustes: { nombre: 'Parfums Fragancia', whatsapp: '595976461032', instagram: 'parfums_fragancias_mayor_minor', envio: null, cuentas: [], transportadoras: [] },
 });
 
 // ---------- precios: siempre se calculan desde el catálogo vigente ----------
