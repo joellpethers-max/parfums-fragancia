@@ -74,7 +74,7 @@ async function motorFirebase() {
   const ref = F.doc(db, 'publico', 'tienda');
   const enCamino = new Map(); // la foto y su silueta vienen juntas: se bajan una sola vez aunque las pidan dos
   const leerFoto = id => { // una foto nunca cambia de contenido: si ya está guardada en el equipo no se vuelve a bajar
-    if (!enCamino.has(id)) { const r = F.doc(db, 'fotos', id), q = F.getDocFromCache(r).catch(() => null).then(async s => (s?.exists() ? s : await F.getDoc(r)).data() || await fotoBase(id)); enCamino.set(id, q); const fin = () => setTimeout(() => enCamino.delete(id), 4000); q.then(fin, () => enCamino.delete(id)); }
+    if (!enCamino.has(id)) { const r = F.doc(db, 'fotos', id), q = fotoBase(id).catch(() => null).then(async x => { if (x) return x; const s = await F.getDocFromCache(r).catch(() => null); return (s?.exists() ? s : await F.getDoc(r)).data(); }); enCamino.set(id, q); const fin = () => setTimeout(() => enCamino.delete(id), 4000); q.then(fin, () => enCamino.delete(id)); }
     return enCamino.get(id);
   };
   const esAdmin = u => !!u && u.emailVerified && CONFIG.admins.includes(u.email?.toLowerCase());

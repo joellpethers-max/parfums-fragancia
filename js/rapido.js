@@ -14,7 +14,7 @@ const SIEMPRE = ['demo', 'iniciar', 'foto', 'silueta'], CORTAN = ['verCostos', '
 export function conAtajo({ llave, leer, completo, acciones }) {
   let m = null, yendo = null; const cargar = () => yendo ||= completo().then(x => m = x).catch(e => { yendo = null; throw e; });
   const enCamino = new Map(), foto = id => { // la foto y su silueta vienen juntas, y una foto nunca cambia: si ya se bajó, no se vuelve a pedir
-    if (!enCamino.has(id)) { const q = documento('fotos/' + encodeURIComponent(id), { cache: 'force-cache' }).then(x => x || fotoBase(id)).catch(async () => { const x = await cargar(); return { data: await x.foto(id), silueta: await x.silueta(id) }; }); enCamino.set(id, q); const fin = () => setTimeout(() => enCamino.delete(id), 4000); q.then(fin, () => enCamino.delete(id)); }
+    if (!enCamino.has(id)) { const q = fotoBase(id).catch(() => null).then(x => x || documento('fotos/' + encodeURIComponent(id), { cache: 'force-cache' })).catch(async () => { const x = await cargar(); return { data: await x.foto(id), silueta: await x.silueta(id) }; }); enCamino.set(id, q); const fin = () => setTimeout(() => enCamino.delete(id), 4000); q.then(fin, () => enCamino.delete(id)); }
     return enCamino.get(id);
   };
   const recordar = t => { try { localStorage.setItem(llave, JSON.stringify(t)); } catch {} };

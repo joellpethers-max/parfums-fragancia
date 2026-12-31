@@ -3,9 +3,9 @@
 Tienda de perfumes en línea para Paraguay. Página estática (sin compilar), con Firebase para los datos y el ingreso del administrador.
 
 ## Estado
-Con `firebase: null` en `js/config.js`, los perfumes salen de `tienda/catalogo.json` y sus fotos de `tienda/fotos/`. El carrito manda la lista como consulta por WhatsApp; no se guardan pedidos ni se abre el panel.
+La tienda usa su propio proyecto de Firebase (`parfums-fragancia`). Los perfumes de arranque salen de `tienda/catalogo.json` y sus fotos de `tienda/fotos/` (`tienda/fotos.json` es la lista). Mientras no haya una cuenta bancaria en "Pagos y envíos", el carrito manda la lista como consulta por WhatsApp. Con `firebase: null` tampoco hay pedidos ni panel.
 
-Al conectar Firebase, esos mismos perfumes aparecen solos y el primer cambio que se guarde desde el panel los copia a la base. Desde ahí manda la base; no borrar `tienda/fotos/`, porque los perfumes de arranque siguen usando esas fotos. Sin perfumes a la venta se ve el aviso de colección en preparación.
+El primer cambio que se guarde desde el panel los copia a la base. Desde ahí manda la base; no borrar `tienda/fotos/`, porque los perfumes de arranque siguen usando esas fotos. Sin perfumes a la venta se ve el aviso de colección en preparación.
 
 ## Puesta en línea
 En GitHub: Settings, Pages, "Deploy from a branch", rama `main`, carpeta `/ (root)`.
