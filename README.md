@@ -25,7 +25,7 @@ El correo del administrador está en `js/config.js` y en `firestore.rules`. El q
 - Seguimiento: `#seguimiento-CODIGO` muestra estado, productos y notas, sin datos personales ni montos.
 - Las fotos se achican, se recortan en el navegador y se guardan en Firestore.
 - Diseñadores: la lista `ORDEN` de `js/marcas.js` decide qué casas van arriba.
-- Logo: `img/logo/`. `silueta.svg` es el de la página; `instagram-*.png` son para la foto de perfil.
+- Logo: `img/logo/`. `marca-*.svg` son los de la página; `instagram-*.png` son para la foto de perfil.
 - Fotos de ingredientes: licencias en `img/notas/creditos.html`.
 
 ## Pruebas
