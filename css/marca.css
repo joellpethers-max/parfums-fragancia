@@ -151,3 +151,10 @@ footer #pie-nombre{font-size:min(9.2vw,calc(10vw - 5px))}
 #mapa .leaflet-control-zoom a{width:44px;height:44px;line-height:44px}
 .marca-t a{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
 @media(max-width:480px){body:not(.sin-catalogo) header .logo{font-size:min(4.7vw,19px)}}
+/* ---------- logo: el frasco con la P toma el color del nombre ---------- */
+header .logo::before,#entrada::before{content:"";flex:none;background:currentColor;aspect-ratio:200/280;-webkit-mask:url(../img/logo/silueta.svg) center/contain no-repeat;mask:url(../img/logo/silueta.svg) center/contain no-repeat}
+header .logo::before{height:1.55em;margin-right:.36em}
+#entrada::before{height:clamp(96px,17vh,150px);margin-bottom:10px}
+@media(max-width:374px){header .logo::before{display:none}}
+@media(min-width:375px) and (max-width:480px){header .logo.logo{justify-self:start;margin-left:52px}}
+@media(min-width:861px) and (max-width:1000px){header .logo::before{display:none}header .logo{font-size:18px}}
