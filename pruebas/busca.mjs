@@ -1,0 +1,8 @@
+// Buscador: categorías, notas, marcas, plurales, sinónimos y errores de tipeo. Uso: node busca.mjs puerto
+import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('playwright');
+const U=`http://localhost:${process.argv[2]||8123}/`,b=await chromium.launch(),p=await b.newPage();await p.route('**/vacia',r=>r.fulfill({contentType:'text/html',body:'<p>'}));await p.goto(U+'vacia');
+const r=await p.evaluate(async U=>{const {entender}=await import(U+'js/busca.js');const x=(id,o)=>({id,nombre:id,marca:'',genero:'Mujer',seccion:'disenador',ml:100,precio:1,disponible:true,descripcion:'',salida:'',corazon:'',fondo:'',...o});
+ const ps=[x('Uno',{marca:'Jean Paul Gaultier',genero:'Hombre',salida:'Rosa',fondo:'Vainilla',familia:'Amaderado dulce',siente:'Seductor',momento:'De noche'}),x('Dos',{marca:'Yves Saint Laurent',corazon:'Jazmín',familia:'Floral',ml:50,momento:'De día',precioAntes:2}),x('Sauvage',{marca:'Dior',genero:'Unisex',familia:'Cítrica aromática',seccion:'miniaturas'})];
+ const van=q=>{const e=entender(q,ps);return ps.filter(e.puntos).map(p=>p.id).join()};
+ return Object.entries({masculino:'Uno','para ella':'Dos','para él':'Uno',unisex:'Sauvage',rosas:'Uno',vanilla:'Uno',jazmin:'Dos',jpg:'Uno',YSL:'Dos',florales:'Dos','cítrico':'Sauvage','100 ml':'Uno,Sauvage','50ml':'Dos',noche:'Uno','de día':'Dos',sexy:'Uno',oferta:'Dos',sauvaje:'Sauvage','miniatura':'Sauvage','quiero un perfume para mi novio con vainilla':'Uno',perfumes:'Uno,Dos,Sauvage',xqzwk:''}).map(([q,e])=>[q,e,van(q)])},U);
+for(const [q,e,v] of r){console.log(v===e?'ok   ':'FALLA',q,'→',v||'nada');if(v!==e)process.exitCode=1}await b.close();

@@ -1,0 +1,101 @@
+/* Colores del lado Masculino. El diseño y los lugares son los mismos de siempre: acá solo cambian colores y detalles.
+   Base: azul noche, blanco y dorado. Mujer: el rosa de Paraguay. Hombre: azul y dorado. Unisex: azules claros y blanco. */
+:root{--mora:#0a1a38;--mora2:#1b3767;--rosa:#b9cdf0;--palo:#edf2fb;--fucsia:#7d5a10;--tinta:#0c1730;--gris:#53617c;--linea:#d3dded;
+  --oro:#d9b872;--oro2:#ecd096;--boton:#d9b872;--boton2:#ecd096;--sobre:#0a1a38;--marca:#7d5a10}
+/* zona oscura: todo lo principal */
+#vitrina,#mas,.ficha-d.el{--mora:#fff;--tinta:#fff;--gris:#b9c6e2;--linea:#ffffff2e;--palo:#ffffff17;--fucsia:#d9b872;--marca:#ecd096;color:#fff}
+/* zona de mujeres: los mismos rosas de la tienda de Paraguay */
+[data-z=Mujer],.ficha-d.ella{--mora:#43102f;--mora2:#6b1d4b;--rosa:#f6c3d2;--palo:#fdeef2;--fucsia:#d3135e;--tinta:#2a0b1e;--gris:#6d5565;--linea:#ead3dc;--boton:#d3135e;--boton2:#b00d4d;--sobre:#fff;--marca:#8a2a56;color:var(--tinta)}
+/* zona de hombres: azul profundo y dorado */
+[data-z=Hombre]{--mora:#fff;--tinta:#fff;--gris:#b9c6e2;--linea:#d9b87266;--palo:#ffffff17;--fucsia:#d9b872;--boton:#d9b872;--boton2:#ecd096;--sobre:#0a1a38;--marca:#ecd096;color:#fff}
+/* unisex: azul medio con blanco */
+[data-z=Unisex]{--mora:#fff;--tinta:#fff;--gris:#d3dff5;--linea:#ffffff40;--palo:#ffffff24;--fucsia:#fff;--boton:#fff;--boton2:#dbe6fa;--sobre:#0a1a38;--marca:#dbe6fa;color:#fff}
+
+/* ---------- encabezado y accesos ---------- */
+body{background:#0a1a38}body.en-panel,body:has(#seguir:not([hidden])){background:#fff}
+header,.volver,#dock{--mora:#fff;--palo:#ffffff1f}
+header{background:#0a1a38;color:#fff;box-shadow:0 1px 0 #d9b87259}header .logo{color:#ecd096}
+header nav a[aria-current],header nav a:hover{text-decoration-color:#d9b872}
+#btn-carrito{background:var(--oro);color:#0a1a38}#btn-carrito:hover{background:var(--oro2)}#cuenta{background:#0a1a38;color:#fff}
+header #btn-admin{box-shadow:inset 0 0 0 1px #ffffff80}
+@media(max-width:860px){#btn-carrito,#btn-carrito:hover{background:none;color:#fff}#cuenta{background:var(--oro);color:#0a1a38}#menu{background:#0a1a38}#menu a::after{color:#ecd096}
+#dock{background:#0a1a38;color:#fff;box-shadow:0 -1px 0 #d9b87259,0 -10px 26px -14px #000}#dock svg{color:#ecd096}}
+#demo{background:#12294f;color:#fff}
+.btn{background:var(--boton);color:var(--sobre)}.btn:hover{background:var(--boton2)}
+.btn.claro{background:var(--palo);color:var(--mora)}.btn.claro:hover{background:var(--linea)}
+.btn.linea{background:transparent;color:#fff}.btn.linea:hover{background:#ffffff1f}#panel .btn.linea,header .btn.linea{color:inherit}
+.enlace{color:var(--fucsia)}.mandos button,.ir,.fle{color:#0a1a38}.fle{background:#fff}.fle:hover{background:var(--oro);color:#0a1a38}
+#aviso{background:#061023;box-shadow:inset 0 0 0 1px #d9b872}dialog::backdrop{background:#061023c7}
+input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea{color:#0c1730;border-color:#9fb1d0}
+.elige label{border-color:#9fb1d0}.pack .btn{background:#0a1a38;color:#fff}.pack .btn:hover{background:#1b3767}.pack{color:#0c1730}
+.perso{background:linear-gradient(150deg,#25498a,#12294f);color:#fff;box-shadow:inset 0 0 0 1px #d9b87266}.perso .btn{background:var(--oro);color:#0a1a38}.perso .btn:hover{background:var(--oro2)}
+.volver{background:#0a1a38e6;border-color:#d9b87299;box-shadow:0 8px 20px -12px #000}.volver:hover{background:#1b3767}
+
+/* ---------- portada: el mismo vidrio empañado, de noche ---------- */
+.escenario{color:var(--mora)}.cielo{background:#2b5296}
+.cielo::after{background:radial-gradient(60% 50% at 50% 34%,#a9c6f5d9,transparent 76%),linear-gradient(transparent 66%,#0a1a3899)}
+[data-z=Hombre] .cielo::after{background:radial-gradient(62% 50% at 50% 38%,#7ea5e6cc,transparent 76%),linear-gradient(transparent 62%,#061023a6)}
+[data-z=Unisex] .cielo::after{background:radial-gradient(62% 50% at 50% 38%,#dbe6fab3,transparent 76%),linear-gradient(transparent 62%,#0a1a388c)}
+[data-z=Mujer] .cielo::after{background:radial-gradient(60% 55% at 50% 42%,#ffffffd9,transparent 75%),linear-gradient(transparent 70%,#ffffff59)}
+.gigante[data-z=Hombre]{color:#ecd096!important}.gigante{text-shadow:0 .03em .12em #06102359}
+.intro h1{color:#fff}.dicho-b .btn.claro{background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 1px #ffffff8c}.dicho-b .btn.claro:hover{background:#ffffff38}
+.f3 .precio{color:var(--marca)}
+.portada{background:#1b3767}.viaje .puerta,.viaje .puerta p{color:#fff}#rotulos a,#pista{color:#fff}
+
+/* ---------- puertas ---------- */
+.p2 .puerta.disenador{background:linear-gradient(#ead7ae,#c9a35a);color:#0a1a38}.p2 .puerta.miniaturas{background:linear-gradient(#12294f,#061023);box-shadow:inset 0 1px 0 #d9b872}
+.p-p{color:#0a1a38}.p-p span{color:#7d5a10}
+
+/* ---------- colección y tarjetas ---------- */
+.colec,.duelo,.invita,#mas{background:#0a1a38}
+.colec,.sec{transition:background-color .5s}.colec[data-z=Mujer],.sec[data-z=Mujer]{background:#fdeef2}.colec[data-z=Hombre],.sec[data-z=Hombre]{background:#061023}.colec[data-z=Unisex],.sec[data-z=Unisex]{background:#1b3767}
+.col-f button,.filtros button{background:transparent;border-color:#ffffff59;color:var(--mora)}.col-f button[aria-pressed=true],.filtros button[aria-pressed=true]{background:var(--boton);border-color:var(--boton);color:var(--sobre)}
+[data-z=Hombre] :is(.col-f,.filtros) button{border-color:#d9b87280}[data-z=Mujer] :is(.col-f,.filtros) button{border-color:#d9b6c5;background:#fff}[data-z=Mujer] :is(.col-f,.filtros) button[aria-pressed=true]{background:#43102f;border-color:#43102f;color:#fff}
+.col-f [data-col="g:Mujer"]:not([aria-pressed=true]){border-color:#f08fb0}.col-f [data-col="g:Hombre"]:not([aria-pressed=true]){border-color:#d9b872}
+.casa-f{background:linear-gradient(170deg,#e6eefc,#a9c2ec)}.casa:hover .casa-f{background:linear-gradient(170deg,#fff,#c3d5f4)}[data-z=Mujer] .casa-f{background:#fbd9e4}
+.de-m,.marca-f{color:var(--marca)}.prod .precio,.lu-p em{color:var(--marca)}.prod .precio.consulta{color:var(--mora)}
+.suma{background:var(--boton);color:var(--sobre)}.suma:hover{background:var(--boton2)}
+.hoy{color:inherit}.cinta{background:#d9b872;color:#0a1a38}.ella .cinta{background:#b80f50;color:#fff}.fav svg{stroke:#0a1a38}.fav[aria-pressed=true] svg{fill:#d9b872;stroke:#7d5a10}
+/* el fondo de cada foto dice para quién es */
+.viva-f{--a:#f7faff!important;--b:#dbe6fa!important;--c:#a9c2ec!important}
+.el .viva-f{--a:#c9d9f6!important;--b:#7ea5e6!important;--c:#2b5296!important}
+.ella .viva-f{--a:#fff0f5!important;--b:#fad2df!important;--c:#f0a4bd!important}
+.botella .viva-f{--a:initial;--b:initial;--c:initial}
+.prod.el .foto{box-shadow:0 0 0 1.5px #d9b872}.prod.uni .foto{box-shadow:0 0 0 1.5px #dbe6fa80}
+.prod.el .suma{--boton:#d9b872;--boton2:#ecd096;--sobre:#0a1a38}
+.prod.uni{--marca:#dbe6fa}.prod.uni .suma{--boton:#fff;--boton2:#dbe6fa;--sobre:#0a1a38}
+.prod.ella{--marca:#f9b4c9;--boton:#d3135e;--boton2:#b00d4d;--sobre:#fff}.prod.ella .fav svg{stroke:#43102f}.prod.ella .fav[aria-pressed=true] svg{fill:#d3135e;stroke:#d3135e}
+[data-z=Mujer] .prod.ella{--marca:#8a2a56}[data-z=Mujer] .prod .precio{color:var(--mora)}
+.foto{background:#dbe6fa}.ella .foto{background:#fdeef2}
+
+/* ---------- rueda, ánimos, perfume ideal, cara a cara ---------- */
+.rueda{background:#061023}.rueda::before{opacity:.5}.pasarela,.pasarela button{color:#0a1a38}
+.guia{background:#12294f}.guia-o button:hover,.guia-o button[aria-pressed=true]{color:#0a1a38}.guia-r .prod{background:#12294f;color:#fff;box-shadow:inset 0 0 0 1px #ffffff2e}
+.animo{background:#a9c6f0;color:#0a1a38}.animo.elegante{background:linear-gradient(150deg,#1b3767,#0a1a38);color:#ecd096}.animo.dulce{background:#f8bcd0;color:#5a0f34}.animo.seductor{background:#5c0f2c;color:#fff}
+.ideal,.viaja{background:#12294f}.alam{--t:126,165,230}.al-g{fill:#d9b872}.al-t{fill:#ecd096}
+.qz-b button,.todo-p .enlace{color:#ecd096}.todo-p .cerrar{background:#fff;color:#0a1a38}.compra .era{color:inherit;opacity:.8}
+.duelo,.invita{background:#0a1a38}.du-l{--mora:#0a1a38;--gris:#53617c;color:#0a1a38}.du-l .fle:hover{background:#0a1a38;color:#fff}
+.viaja li::before{border-color:#d9b872}.viaja li.si::before{background:#d9b872;color:#0a1a38}.borde{stroke:#a9c2ec}.ruta{stroke:#d9b872}.sale{fill:#d9b872}
+.armado{background:linear-gradient(#0a1a38,#25498a)}.bandeja{border-bottom-color:#d9b872}
+footer{background:#061023}footer #pie-nombre{color:#d9b872}
+
+/* ---------- ficha ---------- */
+.piel{background:radial-gradient(90% 80% at 50% 40%,rgba(var(--t),.9),rgba(var(--t),.35) 60%,transparent),#081530}.ella .piel{background:radial-gradient(90% 80% at 50% 40%,rgba(var(--t),.9),rgba(var(--t),.35) 60%,transparent),#1d0b13}
+.escena,.sola{background:radial-gradient(95% 75% at 50% 34%,rgba(var(--t),.95),rgba(var(--t),.45) 48%,transparent 82%),#081530}.lam>.piso{background:radial-gradient(56% 70% at 50% 12%,rgba(236,240,255,.42),transparent 78%),linear-gradient(rgba(var(--t),.75),#061023 92%)}
+.ella :is(.escena,.sola){background:radial-gradient(95% 75% at 50% 34%,rgba(var(--t),.95),rgba(var(--t),.45) 48%,transparent 82%),#17090f}.ella .lam>.piso{background:radial-gradient(56% 70% at 50% 12%,rgba(255,240,226,.42),transparent 78%),linear-gradient(rgba(var(--t),.75),#12070c 92%)}
+.lam{background:#dbe6fa}.pts-f i{background:currentColor;opacity:.3}.pts-f .si{background:currentColor;opacity:1}
+.ficha-d{--boton:#1b3767;--boton2:#25498a;--sobre:#fff;background:#f3f7fe}.ficha-d.el{--boton:#d9b872;--boton2:#ecd096;--sobre:#0a1a38;background:#0a1a38;border:1px solid #d9b87280}
+.ficha-d.ella{--boton:#43102f;--boton2:#d3135e;--sobre:#fff;background:#fff}
+.ficha2 .compra{background:var(--boton);border-color:var(--boton);color:var(--sobre)}.ficha2 .compra:hover{background:var(--boton2)}.ficha2 .compra .hoy{color:inherit}
+.mls button,.mls b{background:transparent}.mls [aria-pressed=true],.mls b{border-color:var(--marca)}
+.ficha-d.el h2{color:#fff}.ficha-d.el .sub,.ficha-d.el .familia{color:#d3dff5}.ficha-d.el .cerrar{background:#fff;color:#0a1a38}.ficha-d.el .pliegues summary::after{color:#d9b872}
+@media(max-width:700px){.ficha-d.el{border-width:1px 0 0}}
+
+/* ---------- buscador, seguimiento y panel ---------- */
+.lu-s button{border-color:#9fb1d0}.sube{border-color:#25498a}
+#seguir{background:linear-gradient(#b9cdf0,#edf2fb 340px,#fff 640px)}.seg-busca input::placeholder{color:#5f6d88}.pasos .ahora::before{box-shadow:0 0 0 6px #d9b87255}.pasos .hecho::before,.pasos .hecho::after,.notas li:first-child::before{background:#d9b872!important;border-color:#d9b872}
+.avisos>div,.ings button[aria-pressed=true]{background:#edf2fb}.elegir .ings button[aria-pressed=true]{border-color:#25498a;box-shadow:0 0 0 2px #25498a}.elegir [data-en][aria-pressed=true]{background:#1b3767}
+
+/* ---------- interruptor y dibujos ---------- */
+.modo{background:#12294f;box-shadow:inset 0 0 0 1px #d9b87280}.modo::before{background:#d9b872}.modo button{color:#fff}.modo [aria-pressed=true]{color:#0a1a38}
+[fill="#43102f"]{fill:#0a1a38}[stroke="#43102f"]{stroke:#0a1a38}[fill="#6b1d4b"]{fill:#25498a}[stroke="#6b1d4b"]{stroke:#25498a}[fill="#d3135e"]{fill:#d9b872}[fill="#f6c3d2"]{fill:#b9cdf0}[fill="#fbdde6"]{fill:#dbe6fa}[fill="#2a0b1e"]{fill:#061023}[stop-color="#e98aa8"]{stop-color:#7ea5e6}[stop-color="#a8295c"],[stop-color="#d3135e"]{stop-color:#25498a}[stop-color="#43102f"]{stop-color:#0a1a38}

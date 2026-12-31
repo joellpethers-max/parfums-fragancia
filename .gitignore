@@ -1,2 +1,7 @@
-.env
 node_modules/
+shots/
+.env*
+*-debug.log
+.firebase/
+*.zip
+pruebas/package-lock.json

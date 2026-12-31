@@ -1,0 +1,21 @@
+// Precio de antes, opcional: se carga en el panel, se ve tachado en la tienda y se cobra siempre el de ahora. Uso: node oferta.mjs [puerto] [ar]
+import {createRequire} from 'module';import fs from 'fs';const {chromium}=createRequire(import.meta.url)('playwright');fs.mkdirSync('shots',{recursive:true});
+const [pu='8123',ar]=process.argv.slice(2),ck=(n,c)=>{console.log(c?'ok   ':'FALLA',n);if(!c)process.exitCode=1},b=await chromium.launch(),c=await b.newContext({reducedMotion:'reduce',viewport:{width:390,height:800}}),p=await c.newPage(),errs=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errs.push(e.message));
+await p.route(/fonts\./,r=>r.abort());await p.route('**/js/config.js',async r=>{const t=await(await r.fetch()).text();r.fulfill({contentType:'text/javascript',body:"export const CONFIG={firebase:null,demo:true,admins:[]}"+(/PAIS/.test(t)?'':'')})});
+const ir=async()=>{await p.goto(`http://localhost:${pu}/`);await p.waitForSelector('.colec');},panel=async()=>{await p.evaluate(()=>document.querySelector('#btn-admin').click());await p.click('[data-tab=productos]');await p.waitForSelector('#regs .reg');};
+const N=ar?['#g-pre','#g-ant','#g-ant-n','[data-calc]']:['#e-pre','#e-ant','#e-ant-n','[data-editar]'],num=s=>s.replace(/\D/g,'');
+await ir();await panel();const reg=p.locator('#regs .reg').first(),nom=await reg.locator('b').first().textContent();await reg.locator(N[3]).click();
+ck('arranca vacio y explica',await p.inputValue(N[1])===''&&/Black Friday/.test(await p.textContent(N[2])));
+await p.fill(N[0],'200000');await p.fill(N[1],'150000');await p.click('dialog[open] [type=submit]');ck('antes menor no se guarda',/tiene que ser mayor/.test(await p.textContent('dialog[open] .error')));
+await p.fill(N[1],'250000');ck('muestra el porcentaje',!(await p.textContent('dialog[open] .error'))&&/20% menos/.test(await p.textContent(N[2])));await p.locator(N[1]).scrollIntoViewIfNeeded();await p.screenshot({path:`shots/of${ar||''}0.png`});
+await p.click('dialog[open] [type=submit]');await p.waitForSelector('dialog[open]',{state:'detached'});ck('el panel avisa la oferta',/En oferta/.test(await p.locator('#regs .reg',{hasText:nom}).textContent()));
+await ir();const t=()=>p.locator('.colec .prod',{hasText:nom}).first();
+for(const w of[320,390,1280]){await p.setViewportSize({width:w,height:800});await t().scrollIntoViewIfNeeded();await p.waitForTimeout(500);
+ ck(w+' tachado, ahora y porcentaje',num(await t().locator('.era').textContent())==='250000'&&num(await t().locator('.hoy').textContent())==='200000'&&(await t().locator('.cinta').textContent())==='-20%');
+ ck(w+' entra sin cortarse',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)&&await t().evaluate(e=>{const a=e.getBoundingClientRect();return[...e.querySelectorAll('.era,.hoy,.suma')].every(x=>{const r=x.getBoundingClientRect();return r.left>=a.left-1&&r.right<=a.right+1})&&e.querySelector('.hoy').getBoundingClientRect().right<=e.querySelector('.suma').getBoundingClientRect().left}));await p.screenshot({path:`shots/of${ar||''}${w}.png`});}
+ck('solo ese perfume',await p.locator('.colec .cinta').count()===1);await p.setViewportSize({width:390,height:800});
+await t().locator('[data-ver]').first().click();await p.waitForSelector('.compra');await p.waitForTimeout(900);ck('la ficha tambien',await p.locator('.compra .era').count()===1);await p.screenshot({path:`shots/of${ar||''}f.png`});
+await p.click('.compra');await p.waitForTimeout(700);const li=await p.evaluate(()=>Object.entries(localStorage).filter(([k])=>/carrito/.test(k)).length);const ab=p.locator('.linea-c .precio').first();if(!await ab.count()){await p.keyboard.press('Escape');await p.evaluate(()=>document.querySelector('#btn-carrito,[data-carrito]')?.click());}
+await ab.waitFor();ck('cobra el precio de ahora',num(await ab.textContent())==='200000');
+await ir();await panel();const r2=p.locator('#regs .reg',{hasText:nom});await r2.locator(N[3]).click();ck('recuerda el de antes',num(await p.inputValue(N[1]))==='250000');await p.fill(N[1],'');await p.click('dialog[open] [type=submit]');await p.waitForSelector('dialog[open]',{state:'detached'});await ir();ck('vacio vuelve a lo normal',await p.locator('.cinta,.era').count()===0&&num(await t().locator('.precio').textContent())==='200000');
+ck('sin errores '+errs.join(' | '),!errs.length);await b.close();

@@ -1,0 +1,3 @@
+export { WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, Points, InstancedMesh, Matrix4, Vector2, Vector3, Raycaster, Color, BufferGeometry, BufferAttribute, BoxGeometry, CylinderGeometry, SphereGeometry, CircleGeometry, PlaneGeometry, MeshPhysicalMaterial, MeshStandardMaterial, MeshBasicMaterial, ShadowMaterial, PointsMaterial, CanvasTexture, Texture, SRGBColorSpace, NeutralToneMapping, ACESFilmicToneMapping, PMREMGenerator, DirectionalLight, HemisphereLight } from 'three';
+export { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+export { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';

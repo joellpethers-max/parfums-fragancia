@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Administradores. Debe coincidir con js/config.js
+    function admin() {
+      return request.auth != null
+        && request.auth.token.email in ['joellpethers@gmail.com']
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function texto(v, max) { return v is string && v.size() <= max; }
+
+    // Catálogo: todos miran, solo el administrador cambia.
+    match /publico/tienda { allow read: if true; allow write: if admin(); }
+    match /privado/ia { allow read, write: if admin(); } // clave de la IA que completa las fichas
+    match /fotos/{id} { allow get: if true; allow list, write: if admin(); }
+
+    // Seguimiento: quien tiene el código ve estado, productos y notas. No se puede listar ni lleva datos personales.
+    match /seguimiento/{codigo} {
+      allow get: if true;
+      allow list, update, delete: if admin();
+      allow create: if admin() || segValido(request.resource.data);
+      function segValido(s) { // nace junto con su pedido, en el mismo momento
+        return codigo.matches('^[A-Z0-9]{6,12}$')
+          && s.keys().hasOnly(['pedido','estado','items','pasos','fecha'])
+          && s.estado == 'nuevo' && s.pasos == [] && s.fecha == request.time
+          && s.items is list && s.items.size() > 0 && s.items.size() <= 60
+          && texto(s.pedido, 40)
+          && !exists(/databases/$(db)/documents/pedidos/$(s.pedido))
+          && getAfter(/databases/$(db)/documents/pedidos/$(s.pedido)).data.codigo == codigo;
+      }
+    }
+
+    // Pedidos: el cliente solo puede crear. Nadie más que el administrador los lee.
+    match /pedidos/{id} {
+      allow create: if pedidoValido(request.resource.data);
+      allow read, delete: if admin();
+      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado']);
+    function pedidoValido(p) {
+      return p.keys().hasOnly(['codigo','nombre','apellido','documento','telefono','departamento','ciudad','referencia','entrega','transportadora','ubicacion','items','total','envio','operacion','conComprobante','estado','fecha'])
+        && texto(p.codigo, 12) && p.codigo.size() >= 6
+        && texto(p.nombre, 60) && p.nombre.size() > 0
+        && texto(p.apellido, 60) && p.apellido.size() > 0
+        && texto(p.documento, 20)
+        && p.telefono is string && p.telefono.matches('^5959[0-9]{8}$')
+        && texto(p.departamento, 40) && texto(p.ciudad, 80) && texto(p.referencia, 400)
+        && texto(p.operacion, 60) && texto(p.transportadora, 80)
+        && p.items is list && p.items.size() > 0 && p.items.size() <= 60
+        && p.total is int && p.total > 0
+        && (p.envio == null || p.envio is int)
+        && p.estado == 'nuevo' && p.fecha == request.time
+        && p.conComprobante == true // sin comprobante no hay pedido
+        && existsAfter(/databases/$(db)/documents/comprobantes/$(id))
+        && ((p.entrega == 'ubicacion'
+              && p.ubicacion.keys().hasOnly(['lat','lng'])
+              && p.ubicacion.lat is number && p.ubicacion.lat > -27.7 && p.ubicacion.lat < -19.2
+              && p.ubicacion.lng is number && p.ubicacion.lng > -62.7 && p.ubicacion.lng < -54.2)
+          || (p.entrega == 'transportadora' && p.ubicacion == null && p.transportadora.size() > 0));
+    }
+    }
+    // Comprobantes: solo junto con su pedido nuevo.
+    match /comprobantes/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['data'])
+        && request.resource.data.data is string && request.resource.data.data.size() < 950000
+        && !exists(/databases/$(db)/documents/pedidos/$(id))
+        && existsAfter(/databases/$(db)/documents/pedidos/$(id));
+      allow read, delete: if admin();
+    }
+  }
+}
